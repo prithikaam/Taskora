@@ -1,72 +1,45 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
-import { CheckCircle2, Layers, ShieldCheck, Workflow } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { TaskoraLogo } from '../assets/TaskoraLogo';
+
+function AuthShowcase() {
+  return (
+    <aside className="relative hidden min-h-screen overflow-hidden bg-slate-950 text-white lg:flex lg:w-[52%] lg:flex-col lg:justify-between lg:p-10 xl:w-[54%] xl:p-14">
+      <div className="pointer-events-none absolute -right-36 -top-32 h-96 w-96 rounded-full bg-indigo-500/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-violet-500/10 blur-3xl" />
+
+      <div className="relative z-10">
+        <TaskoraLogo light />
+      </div>
+
+      <div className="relative z-10 mx-auto w-full max-w-xl py-12 lg:py-10">
+        <span className="inline-flex items-center gap-2 rounded-full border border-indigo-300/20 bg-indigo-400/10 px-3 py-1.5 text-xs font-medium text-indigo-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-indigo-300" />
+          Work, made clearer
+        </span>
+        <h1 className="mt-5 max-w-lg text-4xl font-semibold leading-tight tracking-tight text-white xl:text-[2.75rem]">
+          Give your team a better way to move work forward.
+        </h1>
+        <p className="mt-4 max-w-lg text-sm leading-6 text-slate-300 xl:text-base">
+          Bring projects, people, and priorities together in one calm, organized workspace.
+        </p>
+      </div>
+
+      <div className="relative z-10 flex items-center gap-2 text-xs text-slate-400">
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+        <span>One workspace for your organization, teams, and work.</span>
+      </div>
+    </aside>
+  );
+}
 
 export function AuthLayout() {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
-      {/* Left Enterprise Showcase Panel */}
-      <div className="hidden lg:flex lg:w-[46%] flex-col justify-between bg-slate-900 p-10 text-white">
-        <div>
-          <TaskoraLogo light />
-          <div className="mt-14 max-w-md space-y-4">
-            <span className="inline-flex items-center rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-200">
-              Universal Work Management OS
-            </span>
-            <h1 className="text-3xl font-bold tracking-tight text-white leading-tight">
-              One platform for every department, workflow, and team.
-            </h1>
-            <p className="text-sm leading-relaxed text-slate-300">
-              Align Human Resources, Marketing, Finance, Operations, Education, and IT under structured workspaces with role-tailored dashboards and configurable task pipelines.
-            </p>
-          </div>
+    <div className="flex min-h-screen flex-col bg-slate-50 lg:flex-row">
+      <AuthShowcase />
 
-          <div className="mt-10 grid grid-cols-1 gap-4 max-w-md">
-            {[
-              {
-                icon: Layers,
-                title: 'Universal Workspace Hierarchy',
-                desc: 'Organize Workspaces → Departments → Teams → Projects → Tasks → Subtasks.',
-              },
-              {
-                icon: Workflow,
-                title: 'Department-Specific Workflows',
-                desc: 'Tailored status pipelines for HR, Marketing, Finance, Ops, and Education.',
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Role-Based Governance',
-                desc: 'Dedicated dashboards and workflows for Admins, Team Leaders, and Members.',
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-800/40 p-3.5"
-                >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600/20 text-indigo-300">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">{item.title}</p>
-                    <p className="mt-0.5 text-xs text-slate-400">{item.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs text-slate-400">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-          <span>Prepared for n8n orchestration & MongoDB enterprise storage</span>
-        </div>
-      </div>
-
-      {/* Right Auth Form Container */}
-      <div className="flex flex-1 flex-col items-center justify-center p-6 sm:p-10">
+      <div className="flex flex-1 flex-col items-center justify-center bg-[#f6f7fb] p-6 sm:p-10">
         <div className="mb-8 lg:hidden">
           <TaskoraLogo />
         </div>
