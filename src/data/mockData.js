@@ -1,4 +1,4 @@
-import { offsetDateISO } from '../utils/dateUtils';
+import { offsetDateISO } from '../utils/dateUtils.js';
 
 export const INITIAL_WORKSPACES = [
   {

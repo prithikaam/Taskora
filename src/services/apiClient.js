@@ -2,11 +2,13 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 export const IS_MOCK_MODE = !API_BASE_URL || import.meta.env.VITE_USE_MOCK_DATA === 'true';
+export const IS_AUTH_MOCK_MODE =
+  import.meta.env.VITE_USE_MOCK_AUTH === 'true' ||
+  (!API_BASE_URL && import.meta.env.VITE_USE_MOCK_AUTH !== 'false');
 
 /**
- * Shared Axios HTTP client configured for backend REST / n8n gateway endpoints.
- * Authentication and authorization tokens are handled via secure session headers;
- * no n8n workflow secrets or database credentials are stored in frontend code.
+ * Shared Axios client for the Taskora API. Access tokens stay in session storage
+ * and are sent only as bearer headers; API credentials never belong in the frontend.
  */
 const apiClient = axios.create({
   baseURL: API_BASE_URL || '/api',

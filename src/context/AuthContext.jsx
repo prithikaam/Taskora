@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
+import { IS_AUTH_MOCK_MODE } from '../services/apiClient';
 import { INITIAL_USERS } from '../data/mockData';
 
 const STORAGE_KEY = 'taskora_auth_user_v1';
@@ -7,6 +8,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
+    if (!IS_AUTH_MOCK_MODE) return null;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) return JSON.parse(saved);
@@ -16,7 +18,9 @@ export function AuthProvider({ children }) {
     return INITIAL_USERS[0];
   });
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(
+    () => !IS_AUTH_MOCK_MODE && Boolean(sessionStorage.getItem('taskora_access_token'))
+  );
 
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -39,6 +43,32 @@ export function AuthProvider({ children }) {
       // ignore storage errors
     }
   }, []);
+
+  useEffect(() => {
+    if (IS_AUTH_MOCK_MODE) return undefined;
+    if (!sessionStorage.getItem('taskora_access_token')) return undefined;
+
+    let cancelled = false;
+    authService
+      .getCurrentSession()
+      .then((res) => {
+        if (!cancelled) persistUser(res.user);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        if (error.status !== 401) {
+          console.error(`[auth] Session restoration failed: ${error.message}`);
+        }
+        persistUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [persistUser]);
 
   const login = useCallback(
     async ({ email, password }) => {
@@ -75,13 +105,16 @@ export function AuthProvider({ children }) {
   );
 
   const logout = useCallback(async () => {
-    await authService.logout();
-    persistUser(null);
+    try {
+      await authService.logout();
+    } finally {
+      persistUser(null);
+    }
   }, [persistUser]);
 
   const switchDemoAccount = useCallback(
     (targetUser) => {
-      if (!targetUser) return;
+      if (!IS_AUTH_MOCK_MODE || !targetUser) return;
       sessionStorage.setItem('taskora_access_token', `demo-session-${targetUser.id}`);
       persistUser(targetUser);
     },

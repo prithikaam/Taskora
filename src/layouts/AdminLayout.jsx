@@ -5,7 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import { ROLES, ROLE_HOME_PATHS } from '../utils/permissions';
 
 export function AdminLayout() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, loading } = useAuth();
+  if (loading) return null;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (user.role !== ROLES.ADMIN) {
     return <Navigate to={ROLE_HOME_PATHS[user.role] || '/login'} replace />;

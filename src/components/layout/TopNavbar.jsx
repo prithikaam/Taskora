@@ -20,7 +20,7 @@ import { Avatar } from '../common/Avatar';
 import { RoleBadge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { ROLE_HOME_PATHS } from '../../utils/permissions';
-import { IS_MOCK_MODE } from '../../services/apiClient';
+import { IS_AUTH_MOCK_MODE, IS_MOCK_MODE } from '../../services/apiClient';
 
 export function TopNavbar({ onOpenMobileMenu }) {
   const { user, logout, switchDemoAccount } = useAuth();
@@ -128,7 +128,11 @@ export function TopNavbar({ onOpenMobileMenu }) {
                     <Webhook className="h-3.5 w-3.5 text-slate-400" /> Backend Mode
                   </span>
                   <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
-                    {IS_MOCK_MODE ? 'Demo Sandbox' : 'n8n Live API'}
+                    {IS_AUTH_MOCK_MODE
+                      ? 'Demo Auth'
+                      : IS_MOCK_MODE
+                        ? 'JWT Auth / Demo Data'
+                        : 'JWT + Live API'}
                   </span>
                 </div>
               </div>
@@ -162,35 +166,37 @@ export function TopNavbar({ onOpenMobileMenu }) {
               </div>
 
               {/* Demo Role Switcher for reviewing all 3 role dashboards */}
-              <div className="border-b border-slate-100 bg-slate-50/70 px-3 py-2.5">
-                <p className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  <ShieldCheck className="h-3 w-3 text-indigo-600" /> Switch Role Preview
-                </p>
-                <div className="space-y-1">
-                  {demoUsers.map((du) => {
-                    const active = du.id === user?.id;
-                    return (
-                      <button
-                        key={du.id}
-                        type="button"
-                        onClick={() => {
-                          switchDemoAccount(du);
-                          navigate(ROLE_HOME_PATHS[du.role]);
-                          setProfileOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-indigo-100/80 font-semibold text-indigo-800'
-                            : 'text-slate-700 hover:bg-white'
-                        }`}
-                      >
-                        <span className="truncate">{du.name}</span>
-                        <RoleBadge role={du.role} />
-                      </button>
-                    );
-                  })}
+              {IS_AUTH_MOCK_MODE ? (
+                <div className="border-b border-slate-100 bg-slate-50/70 px-3 py-2.5">
+                  <p className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    <ShieldCheck className="h-3 w-3 text-indigo-600" /> Switch Role Preview
+                  </p>
+                  <div className="space-y-1">
+                    {demoUsers.map((du) => {
+                      const active = du.id === user?.id;
+                      return (
+                        <button
+                          key={du.id}
+                          type="button"
+                          onClick={() => {
+                            switchDemoAccount(du);
+                            navigate(ROLE_HOME_PATHS[du.role]);
+                            setProfileOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-indigo-100/80 font-semibold text-indigo-800'
+                              : 'text-slate-700 hover:bg-white'
+                          }`}
+                        >
+                          <span className="truncate">{du.name}</span>
+                          <RoleBadge role={du.role} />
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              ) : null}
 
               <div className="p-1.5 space-y-0.5">
                 {user?.role === 'member' ? (

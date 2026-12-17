@@ -1,9 +1,9 @@
-import apiClient, { IS_MOCK_MODE } from './apiClient';
+import apiClient, { IS_AUTH_MOCK_MODE } from './apiClient';
 import { INITIAL_USERS } from '../data/mockData';
 
 export const authService = {
   async login({ email, password }) {
-    if (IS_MOCK_MODE) {
+    if (IS_AUTH_MOCK_MODE) {
       const normalized = (email || '').trim().toLowerCase();
       const matched =
         INITIAL_USERS.find((u) => u.email.toLowerCase() === normalized) || INITIAL_USERS[0];
@@ -16,11 +16,12 @@ export const authService = {
         token: `demo-session-${matched.id}`,
       };
     }
-    return apiClient.post('/auth/login', { email, password });
+    const response = await apiClient.post('/auth/login', { email, password });
+    return response.data;
   },
 
   async register({ name, email, password, role = 'member', departmentId }) {
-    if (IS_MOCK_MODE) {
+    if (IS_AUTH_MOCK_MODE) {
       return {
         success: true,
         user: {
@@ -39,21 +40,33 @@ export const authService = {
         token: `demo-session-${Date.now()}`,
       };
     }
-    return apiClient.post('/auth/register', { name, email, password, role, departmentId });
+    const response = await apiClient.post('/auth/register', {
+      name,
+      email,
+      password,
+      role,
+      departmentId,
+    });
+    return response.data;
   },
 
   async getCurrentSession() {
-    if (IS_MOCK_MODE) {
+    if (IS_AUTH_MOCK_MODE) {
       return { success: true };
     }
-    return apiClient.get('/auth/me');
+    const response = await apiClient.get('/auth/me');
+    return response.data;
   },
 
   async logout() {
-    sessionStorage.removeItem('taskora_access_token');
-    if (IS_MOCK_MODE) {
+    if (IS_AUTH_MOCK_MODE) {
+      sessionStorage.removeItem('taskora_access_token');
       return { success: true };
     }
-    return apiClient.post('/auth/logout');
+    try {
+      return await apiClient.post('/auth/logout');
+    } finally {
+      sessionStorage.removeItem('taskora_access_token');
+    }
   },
 };

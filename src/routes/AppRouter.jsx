@@ -31,7 +31,8 @@ import { TemplatesPage } from '../pages/shared/TemplatesPage';
 import { SettingsPage } from '../pages/shared/SettingsPage';
 
 function RootRedirect() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, loading } = useAuth();
+  if (loading) return null;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   return <Navigate to={ROLE_HOME_PATHS[user?.role] || '/admin/overview'} replace />;
 }

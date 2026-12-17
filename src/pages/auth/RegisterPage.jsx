@@ -7,13 +7,14 @@ import { User, Mail, Lock, ArrowRight, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppDataContext';
 import { useToast } from '../../context/ToastContext';
+import { IS_AUTH_MOCK_MODE } from '../../services/apiClient';
 import { Button } from '../../components/common/Button';
 import { ROLE_HOME_PATHS } from '../../utils/permissions';
 
 const registerSchema = z.object({
   name: z.string().min(2, 'Full name is required.'),
   email: z.string().email('Enter a valid work email.'),
-  password: z.string().min(6, 'Password must be at least 6 characters.'),
+  password: z.string().min(8, 'Password must be at least 8 characters.'),
   role: z.enum(['admin', 'leader', 'member']),
   departmentId: z.string().min(1, 'Select a department.'),
 });
@@ -122,28 +123,30 @@ export function RegisterPage() {
           ) : null}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="register-role" className="block text-xs font-semibold text-slate-700">
-              Role
-            </label>
-            <select
-              id="register-role"
-              aria-invalid={Boolean(errors.role)}
-              aria-describedby={errors.role ? 'register-role-error' : undefined}
-              {...register('role')}
-              className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm text-slate-900 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
-            >
-              <option value="member">Team Member</option>
-              <option value="leader">Team Leader</option>
-              <option value="admin">Admin</option>
-            </select>
-            {errors.role ? (
-              <p id="register-role-error" className="mt-1.5 text-xs text-red-600">
-                {errors.role.message}
-              </p>
-            ) : null}
-          </div>
+        <div className={`grid grid-cols-1 gap-3 ${IS_AUTH_MOCK_MODE ? 'sm:grid-cols-2' : ''}`}>
+          {IS_AUTH_MOCK_MODE ? (
+            <div>
+              <label htmlFor="register-role" className="block text-xs font-semibold text-slate-700">
+                Role
+              </label>
+              <select
+                id="register-role"
+                aria-invalid={Boolean(errors.role)}
+                aria-describedby={errors.role ? 'register-role-error' : undefined}
+                {...register('role')}
+                className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm text-slate-900 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+              >
+                <option value="member">Team Member</option>
+                <option value="leader">Team Leader</option>
+                <option value="admin">Admin</option>
+              </select>
+              {errors.role ? (
+                <p id="register-role-error" className="mt-1.5 text-xs text-red-600">
+                  {errors.role.message}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
           <div>
             <label
@@ -189,7 +192,7 @@ export function RegisterPage() {
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'register-password-error' : undefined}
               {...register('password')}
-              placeholder="Minimum 6 characters"
+              placeholder="Minimum 8 characters"
               className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
             />
           </div>
