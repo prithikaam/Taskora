@@ -3,7 +3,7 @@ import test from 'node:test';
 import { getConfig } from '../src/config/env.js';
 
 const validEnv = {
-  MONGODB_URI: 'mongodb+srv://taskora:test@cluster.example.mongodb.net/taskora',
+  MONGODB_URI: 'mongodb://localhost:27017/taskora',
   JWT_SECRET: 'test-secret-with-at-least-32-characters',
 };
 
